@@ -6,7 +6,14 @@
   <title>Digital E-Book Store 2026</title>
   <script src="pdf.min.js"></script>
   <script>
-    if (typeof pdfjsLib !== "undefined") {
+    if (typeof pdfjsLib === "undefined") {
+      const s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+      s.onload = () => {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      };
+      document.head.appendChild(s);
+    } else {
       pdfjsLib.GlobalWorkerOptions.workerSrc = "pdf.worker.min.js";
     }
   </script>
@@ -56,6 +63,23 @@
       color: #38bdf8;
     }
 
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .refresh-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 8px 11px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .cart-btn {
       background: var(--primary);
       color: #fff;
@@ -93,10 +117,25 @@
       padding: 0 14px;
     }
 
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
     .section-title {
       font-size: 1.15rem;
       font-weight: 700;
-      margin-bottom: 14px;
+    }
+
+    .sync-badge {
+      font-size: 0.78rem;
+      color: #15803d;
+      background: #dcfce7;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
     }
 
     .book-grid {
@@ -124,13 +163,10 @@
       justify-content: space-between;
     }
 
-    .cover-ai {
-      background: linear-gradient(135deg, #1e1b4b, #4338ca);
-    }
-
-    .cover-agri {
-      background: linear-gradient(135deg, #14532d, #16a34a);
-    }
+    .cover-ai { background: linear-gradient(135deg, #1e1b4b, #4338ca); }
+    .cover-agri { background: linear-gradient(135deg, #14532d, #16a34a); }
+    .cover-blue { background: linear-gradient(135deg, #0c4a6e, #0284c7); }
+    .cover-amber { background: linear-gradient(135deg, #78350f, #d97706); }
 
     .badge {
       align-self: flex-start;
@@ -221,6 +257,7 @@
       color: #ffffff;
     }
 
+    /* Cart Modal */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -292,6 +329,7 @@
       margin: 16px 0;
     }
 
+    /* In-App PDF Reader */
     .pdf-modal {
       display: none;
       position: fixed;
@@ -359,6 +397,7 @@
       max-width: 92%;
       line-height: 1.6;
       font-size: 0.92rem;
+      text-align: center;
     }
 
     .pdf-controls {
@@ -412,9 +451,12 @@
 
   <header>
     <div class="brand">Digital <span>E-Store</span></div>
-    <button class="cart-btn" onclick="toggleCart(true)">
-      🛒 Cart (<span id="cart-count">0</span>)
-    </button>
+    <div class="header-actions">
+      <button class="refresh-btn" onclick="loadBooksFromGitHub(true)">🔄 Refresh</button>
+      <button class="cart-btn" onclick="toggleCart(true)">
+        🛒 (<span id="cart-count">0</span>)
+      </button>
+    </div>
   </header>
 
   <section class="hero">
@@ -423,10 +465,16 @@
   </section>
 
   <main class="container">
-    <h2 class="section-title">उपलब्ध पुस्तके (Featured E-Books)</h2>
-    <div class="book-grid" id="book-grid"></div>
+    <div class="section-header">
+      <h2 class="section-title">उपलब्ध पुस्तके</h2>
+      <span class="sync-badge" id="sync-status">Live Sync</span>
+    </div>
+    <div class="book-grid" id="book-grid">
+      <p style="color:#64748b; padding:20px 0;">पुस्तके लोड होत आहेत...</p>
+    </div>
   </main>
 
+  <!-- Cart Modal -->
   <div class="modal-backdrop" id="cart-modal" onclick="if(event.target===this) toggleCart(false)">
     <div class="modal-box">
       <div class="modal-header">
@@ -444,6 +492,7 @@
     </div>
   </div>
 
+  <!-- In-App PDF Reader Modal -->
   <div class="pdf-modal" id="pdf-viewer-modal">
     <div class="pdf-topbar">
       <div class="pdf-title" id="pdf-viewer-title">E-Book Reader</div>
@@ -467,37 +516,122 @@
   <div class="toast" id="toast">पुस्तक कार्टमध्ये जोडले गेले!</div>
 
   <script>
-    const books = [
-      {
-        id: 1,
-        title: "Make AI Work While You Sleep (Bestseller 2026)",
-        coverTitle: "Make AI Work While You Sleep — Bestseller 2026",
-        badge: "AI & Automation",
-        coverClass: "cover-ai",
-        price: 299,
-        description: "Step-by-step AI automation systems, smart prompt workflows, and digital productivity strategies built for 2026.",
-        pdfFile: "assets/book1.pdf"
-      },
-      {
-        id: 2,
-        title: "आधुनिक पेरू (अमरूद) व्यावसायिक शेती व प्रक्रिया उद्योग महाग्रंथ २०२६",
-        coverTitle: "आधुनिक पेरू व्यावसायिक शेती महाग्रंथ २०२६",
-        badge: "शेती व प्रक्रिया उद्योग",
-        coverClass: "cover-agri",
-        price: 399,
-        description: "सघन पेरू लागवड तंत्रज्ञान, छाटणी व बहार व्यवस्थापन, खत-पाणी नियोजन आणि पेरू प्रक्रिया उद्योगाचे संपूर्ण व्यावसायिक मार्गदर्शन.",
-        pdfFile: "assets/book2.pdf"
-      }
-    ];
+    const GITHUB_OWNER = "pkgamer1210-dotcom";
+    const GITHUB_REPO = "my-estore";
+    const ASSETS_FOLDER = "assets";
 
-    let cart = JSON.parse(localStorage.getItem("estore_cart_v4") || "[]");
+    let books = [];
+    let cart = JSON.parse(localStorage.getItem("estore_cart_live") || "[]");
     let currentPdf = null;
     let currentPageNum = 1;
     let currentScale = 1.0;
 
+    function buildBookMetadata(file, index) {
+      const fileName = file.name;
+      const lower = fileName.toLowerCase();
+      const rawUrl = file.download_url;
+
+      // 1. Existing AI Book
+      if (/ai|make|sleep/i.test(lower)) {
+        return {
+          id: fileName,
+          order: 1,
+          title: "Make AI Work While You Sleep (Bestseller 2026)",
+          coverTitle: "Make AI Work While You Sleep — Bestseller 2026",
+          badge: "AI & Automation",
+          coverClass: "cover-ai",
+          price: 299,
+          description: "Step-by-step AI automation systems, smart prompt workflows, and digital productivity strategies built for 2026.",
+          pdfUrl: rawUrl
+        };
+      }
+
+      // 2. Existing Guava (Peru) Book
+      if (/peru|पेरू|अमरूद/i.test(lower)) {
+        return {
+          id: fileName,
+          order: 2,
+          title: "आधुनिक पेरू (अमरूद) व्यावसायिक शेती व प्रक्रिया उद्योग महाग्रंथ २०२६",
+          coverTitle: "आधुनिक पेरू व्यावसायिक शेती महाग्रंथ २०२६",
+          badge: "शेती व प्रक्रिया उद्योग",
+          coverClass: "cover-agri",
+          price: 399,
+          description: "सघन पेरू लागवड तंत्रज्ञान, छाटणी व बहार व्यवस्थापन, खत-पाणी नियोजन आणि पेरू प्रक्रिया उद्योगाचे संपूर्ण व्यावसायिक मार्गदर्शन.",
+          pdfUrl: rawUrl
+        };
+      }
+
+      // 3. Any New PDF Uploaded in the Future!
+      // Tip: Naming a file like "Dalimb_Sheti_2026__249.pdf" automatically sets price to ₹249
+      let baseName = fileName.replace(/\.pdf$/i, "");
+      let extractedPrice = 299;
+      const priceMatch = baseName.match(/__(\d+)$/);
+      if (priceMatch) {
+        extractedPrice = parseInt(priceMatch[1], 10);
+        baseName = baseName.replace(/__\d+$/, "");
+      }
+      const cleanTitle = baseName.replace(/[_-]+/g, " ").trim();
+      const covers = ["cover-blue", "cover-agri", "cover-ai", "cover-amber"];
+
+      return {
+        id: fileName,
+        order: 10 + index,
+        title: cleanTitle,
+        coverTitle: cleanTitle,
+        badge: "नवीन ई-बुक २०२६",
+        coverClass: covers[index % covers.length],
+        price: extractedPrice,
+        description: "संपूर्ण मार्गदर्शक डिजिटल ई-बुक (PDF आवृत्ती). थेट तुमच्या मोबाईलवर वाचा.",
+        pdfUrl: rawUrl
+      };
+    }
+
+    async function loadBooksFromGitHub(manual = false) {
+      const statusEl = document.getElementById("sync-status");
+      statusEl.textContent = "अपडेट होत आहे...";
+
+      // Show cached books immediately while fetching latest
+      const cached = localStorage.getItem("estore_books_cache");
+      if (cached && books.length === 0) {
+        books = JSON.parse(cached);
+        renderBooks();
+      }
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${ASSETS_FOLDER}?t=${Date.now()}`;
+        const response = await fetch(apiUrl);
+        if (!response.ok) throw new Error("GitHub शी संपर्क होऊ शकला नाही.");
+
+        const files = await response.json();
+        const pdfFiles = files.filter(f => f.type === "file" && f.name.toLowerCase().endsWith(".pdf"));
+
+        books = pdfFiles
+          .map((file, idx) => buildBookMetadata(file, idx))
+          .sort((a, b) => a.order - b.order);
+
+        localStorage.setItem("estore_books_cache", JSON.stringify(books));
+        renderBooks();
+        statusEl.textContent = `✓ ${books.length} पुस्तके Live`;
+        if (manual) showToast("नवीन पुस्तकांची यादी अपडेट झाली!");
+      } catch (err) {
+        statusEl.textContent = "Offline मोड";
+        if (books.length === 0) {
+          document.getElementById("book-grid").innerHTML = `
+            <p style="color:#b91c1c; padding:16px; background:#fee2e2; border-radius:10px;">
+              पुस्तके लोड करण्यासाठी इंटरनेट चालू करा आणि वरचे <b>🔄 Refresh</b> बटण दाबा.
+            </p>`;
+        }
+      }
+    }
+
     function renderBooks() {
       const grid = document.getElementById("book-grid");
-      grid.innerHTML = books.map(book => `
+      if (books.length === 0) {
+        grid.innerHTML = `<p style="color:#64748b; padding:18px 0;">सध्या कोणतीही PDF पुस्तके अपलोड केलेली नाहीत.</p>`;
+        return;
+      }
+
+      grid.innerHTML = books.map((book, idx) => `
         <article class="book-card">
           <div class="book-cover ${book.coverClass}">
             <span class="badge">${book.badge}</span>
@@ -514,8 +648,8 @@
                 <span class="format-tag">PDF E-Book</span>
               </div>
               <div class="btn-group">
-                <button class="btn btn-cart" onclick="addToCart(${book.id})">+ Add to Cart</button>
-                <button class="btn btn-pdf" onclick="openPdf('${book.pdfFile}', '${book.coverTitle.replace(/'/g, "\\'")}')">📖 PDF वाचा</button>
+                <button class="btn btn-cart" onclick="addToCart(${idx})">+ Add to Cart</button>
+                <button class="btn btn-pdf" onclick="openPdfByIndex(${idx})">📖 PDF वाचा</button>
               </div>
             </div>
           </div>
@@ -523,20 +657,23 @@
       `).join("");
     }
 
-    async function openPdf(pdfPath, title) {
+    async function openPdfByIndex(idx) {
+      const book = books[idx];
+      if (!book) return;
+
       const viewer = document.getElementById("pdf-viewer-modal");
       const titleEl = document.getElementById("pdf-viewer-title");
       const statusEl = document.getElementById("pdf-status");
       const canvas = document.getElementById("pdf-canvas");
 
-      titleEl.textContent = title;
+      titleEl.textContent = book.title;
       statusEl.style.display = "block";
-      statusEl.textContent = "पुस्तक लोड होत आहे... कृपया थांबा.";
+      statusEl.textContent = "पुस्तक डाउनलोड व लोड होत आहे... कृपया काही सेकंद थांबा.";
       canvas.style.display = "none";
       viewer.classList.add("open");
 
       try {
-        const loadingTask = pdfjsLib.getDocument(pdfPath);
+        const loadingTask = pdfjsLib.getDocument({ url: book.pdfUrl, withCredentials: false });
         currentPdf = await loadingTask.promise;
         currentPageNum = 1;
         currentScale = 1.0;
@@ -544,7 +681,7 @@
         canvas.style.display = "block";
         await renderPdfPage(currentPageNum);
       } catch (err) {
-        statusEl.innerHTML = `⚠️ <b>PDF फाईल अजून GitHub वर अपलोड केलेली नाही!</b><br><br>तुमच्या <b>my-estore/assets</b> फोल्डरमध्ये दोन्ही PDF फाईल्स (25 MB पेक्षा लहान) अपलोड करून नवीन APK डाउनलोड करा.<br><br>तांत्रिक माहिती: ${err.message}`;
+        statusEl.innerHTML = `⚠️ <b>PDF उघडता आली नाही!</b><br><br>कृपया मोबाईलचे इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.<br><br>तांत्रिक माहिती: ${err.message}`;
       }
     }
 
@@ -594,9 +731,10 @@
       currentPdf = null;
     }
 
-    function addToCart(id) {
-      const item = books.find(b => b.id === id);
-      if (!cart.some(c => c.id === id)) {
+    function addToCart(idx) {
+      const item = books[idx];
+      if (!item) return;
+      if (!cart.some(c => c.id === item.id)) {
         cart.push(item);
         saveCart();
         showToast("पुस्तक कार्टमध्ये जोडले गेले!");
@@ -611,7 +749,7 @@
     }
 
     function saveCart() {
-      localStorage.setItem("estore_cart_v4", JSON.stringify(cart));
+      localStorage.setItem("estore_cart_live", JSON.stringify(cart));
       updateCartUI();
     }
 
@@ -635,7 +773,7 @@
               <div style="font-size:0.9rem; font-weight:600;">${item.title}</div>
               <div style="color:#16a34a; font-weight:700; font-size:0.9rem;">₹${item.price}</div>
             </div>
-            <button class="remove-btn" onclick="removeFromCart(${item.id})">काढा</button>
+            <button class="remove-btn" onclick="removeFromCart('${item.id.replace(/'/g, "\\'")}')">काढा</button>
           </div>
         `;
       }).join("");
@@ -652,7 +790,7 @@
         showToast("कृपया आधी पुस्तक निवडा.");
         return;
       }
-      alert("ऑर्डर निवडल्याबद्दल धन्यवाद! सध्या तुम्ही प्रत्येक कार्डवरील '📖 PDF वाचा' बटण दाबून पुस्तक थेट ॲपमध्ये वाचू शकता.");
+      alert("ऑर्डर निवडल्याबद्दल धन्यवाद! सध्या तुम्ही प्रत्येक कार्डवरील '📖 PDF वाचा' बटण दाबून पुस्तक वाचू शकता.");
     }
 
     function showToast(msg) {
@@ -662,8 +800,8 @@
       setTimeout(() => toast.classList.remove("show"), 2200);
     }
 
-    renderBooks();
     updateCartUI();
+    loadBooksFromGitHub(false);
   </script>
 </body>
 </html>
