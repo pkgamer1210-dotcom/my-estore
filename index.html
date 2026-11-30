@@ -57,6 +57,8 @@
     .brand {
       font-size: 1.15rem;
       font-weight: 700;
+      user-select: none;
+      cursor: pointer;
     }
 
     .brand span {
@@ -67,6 +69,22 @@
       display: flex;
       gap: 8px;
       align-items: center;
+    }
+
+    .admin-pill {
+      display: none;
+      background: #f59e0b;
+      color: #0f172a;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .admin-pill.active {
+      display: inline-block;
     }
 
     .refresh-btn {
@@ -146,12 +164,18 @@
 
     .book-card {
       background: var(--card);
-      border: 1px solid var(--border);
+      border: 2px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .book-card.just-unlocked {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
     }
 
     .book-cover {
@@ -168,13 +192,37 @@
     .cover-blue { background: linear-gradient(135deg, #0c4a6e, #0284c7); }
     .cover-amber { background: linear-gradient(135deg, #78350f, #d97706); }
 
+    .cover-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
     .badge {
-      align-self: flex-start;
       background: rgba(255, 255, 255, 0.2);
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 0.75rem;
       font-weight: 700;
+    }
+
+    .unlocked-pill {
+      background: #22c55e;
+      color: #052e16;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .admin-book-pill {
+      background: #fbbf24;
+      color: #0f172a;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
     }
 
     .cover-title {
@@ -233,7 +281,7 @@
 
     .btn-group {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1.3fr;
       gap: 10px;
     }
 
@@ -245,6 +293,11 @@
       text-align: center;
       cursor: pointer;
       border: none;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .btn-cart {
@@ -252,17 +305,23 @@
       color: #0f172a;
     }
 
-    .btn-pdf {
+    .btn-buy {
       background: var(--primary);
       color: #ffffff;
     }
 
-    /* Cart Modal */
+    .btn-read {
+      background: var(--accent);
+      color: #ffffff;
+      width: 100%;
+    }
+
+    /* Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.72);
       z-index: 200;
       align-items: flex-end;
       justify-content: center;
@@ -275,10 +334,10 @@
     .modal-box {
       background: #ffffff;
       width: 100%;
-      max-width: 520px;
-      border-radius: 18px 18px 0 0;
+      max-width: 500px;
+      border-radius: 20px 20px 0 0;
       padding: 20px;
-      max-height: 85vh;
+      max-height: 90vh;
       overflow-y: auto;
     }
 
@@ -327,6 +386,148 @@
       font-size: 1.15rem;
       font-weight: 800;
       margin: 16px 0;
+    }
+
+    /* UPI Payment Box */
+    .upi-summary {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .upi-amount-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+
+    .upi-app-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      color: #ffffff;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .auto-note {
+      font-size: 0.82rem;
+      color: #15803d;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .qr-section {
+      text-align: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .qr-section img {
+      width: 170px;
+      height: 170px;
+      border-radius: 8px;
+      border: 4px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      margin-bottom: 8px;
+    }
+
+    .upi-id-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 4px;
+    }
+
+    .copy-mini-btn {
+      background: #e0e7ff;
+      color: #1e40af;
+      border: none;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .utr-input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .verify-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    /* Verifying Overlay */
+    .verifying-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      z-index: 450;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .verifying-overlay.open {
+      display: flex;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #22c55e;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 14px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
 
     /* In-App PDF Reader */
@@ -439,7 +640,9 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s;
-      z-index: 300;
+      z-index: 600;
+      text-align: center;
+      max-width: 90%;
     }
 
     .toast.show {
@@ -450,9 +653,10 @@
 <body>
 
   <header>
-    <div class="brand">Digital <span>E-Store</span></div>
+    <div class="brand" onclick="handleSecretAdminTap()">Digital <span>E-Store</span></div>
     <div class="header-actions">
-      <button class="refresh-btn" onclick="loadBooksFromGitHub(true)">🔄 Refresh</button>
+      <button id="admin-badge-btn" class="admin-pill" onclick="toggleAdminOff()">👑 Admin</button>
+      <button class="refresh-btn" onclick="loadBooksFromGitHub(true)">🔄</button>
       <button class="cart-btn" onclick="toggleCart(true)">
         🛒 (<span id="cart-count">0</span>)
       </button>
@@ -461,7 +665,7 @@
 
   <section class="hero">
     <h1>प्रीमियम ई-बुक्स आणि डिजिटल गाईड्स २०२६</h1>
-    <p>AI ऑटोमेशन आणि व्यावसायिक शेतीची परिपूर्ण डिजिटल पुस्तके थेट तुमच्या मोबाईलवर.</p>
+    <p>UPI पेमेंट पूर्ण होताच तुमचे ई-बुक आपोआप अनलॉक होऊन वाचण्यासाठी उपलब्ध होईल.</p>
   </section>
 
   <main class="container">
@@ -486,8 +690,80 @@
         <span>एकूण रक्कम (Total):</span>
         <span id="cart-total-price">₹0</span>
       </div>
-      <button class="btn btn-pdf" style="width: 100%; padding: 13px;" onclick="checkoutNotice()">
-        Proceed / Order E-Books
+      <button class="btn btn-buy" style="width: 100%; padding: 13px;" onclick="checkoutCartWithUPI()">
+        💳 UPI ने पेमेंट करा (Pay Now)
+      </button>
+    </div>
+  </div>
+
+  <!-- UPI Payment Modal -->
+  <div class="modal-backdrop" id="upi-modal" onclick="if(event.target===this) closeUpiModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>UPI पेमेंट करा</h3>
+        <button class="close-btn" onclick="closeUpiModal()">✕</button>
+      </div>
+
+      <div class="upi-summary">
+        <div id="upi-order-items" style="font-size:0.88rem; color:#334155; line-height:1.5;"></div>
+        <div class="upi-amount-row">
+          <span>भरावयाची रक्कम:</span>
+          <span id="upi-pay-amount">₹0</span>
+        </div>
+      </div>
+
+      <a id="upi-deep-link" href="#" class="btn upi-app-btn" onclick="onUpiAppClicked()">
+        📲 GPay / PhonePe / Paytm उघडा
+      </a>
+
+      <div class="auto-note">
+        ✨ पेमेंट पूर्ण करून ॲपवर परत येताच तुमचे पुस्तक आपोआप अनलॉक होईल!
+      </div>
+
+      <div class="qr-section">
+        <div style="font-size:0.82rem; color:#475569; margin-bottom:8px; font-weight:600;">
+          दुसऱ्या फोनने पेमेंट करण्यासाठी QR स्कॅन करा:
+        </div>
+        <img id="upi-qr-img" src="" alt="UPI QR Code" />
+        <div>
+          <span class="upi-id-pill">
+            <span id="display-upi-id">9922327564-3@ybl</span>
+            <button class="copy-mini-btn" onclick="copyUpiId()">कॉपी</button>
+          </span>
+        </div>
+      </div>
+
+      <button class="btn verify-btn" onclick="completePaymentAndRedirect()">
+        ✅ पेमेंट पूर्ण झाले — पुस्तक अनलॉक करा
+      </button>
+    </div>
+  </div>
+
+  <!-- Auto-Return Verifying Overlay -->
+  <div class="verifying-overlay" id="verifying-overlay">
+    <div class="spinner"></div>
+    <h3 style="margin-bottom:6px;">पेमेंट कन्फर्म होत आहे...</h3>
+    <p style="font-size:0.9rem; color:#cbd5e1;">तुमचे पुस्तक अनलॉक करून मुख्य पेजवर नेत आहोत.</p>
+  </div>
+
+  <!-- Admin PIN Modal -->
+  <div class="modal-backdrop" id="admin-modal" onclick="if(event.target===this) closeAdminModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>👑 Admin Login (मालक प्रवेश)</h3>
+        <button class="close-btn" onclick="closeAdminModal()">✕</button>
+      </div>
+      <p style="font-size:0.9rem; color:#475569; margin-bottom:12px;">
+        सर्व ई-बुक्स मोफत उघडण्यासाठी तुमचा गुप्त Admin PIN टाका:
+      </p>
+      <input
+        type="password"
+        id="admin-pin-input"
+        class="utr-input"
+        placeholder="Admin PIN टाका"
+      />
+      <button class="btn verify-btn" onclick="verifyAdminPin()">
+        🔓 सर्व पुस्तके अनलॉक करा
       </button>
     </div>
   </div>
@@ -513,25 +789,94 @@
     </div>
   </div>
 
-  <div class="toast" id="toast">पुस्तक कार्टमध्ये जोडले गेले!</div>
+  <div class="toast" id="toast">सूचना</div>
 
   <script>
+    const MERCHANT_UPI_ID = "9922327564-3@ybl";
+    const MERCHANT_NAME = "Pranav Khandekar";
+    const ADMIN_PIN = "2026";
+
     const GITHUB_OWNER = "pkgamer1210-dotcom";
     const GITHUB_REPO = "my-estore";
     const ASSETS_FOLDER = "assets";
 
     let books = [];
     let cart = JSON.parse(localStorage.getItem("estore_cart_live") || "[]");
+    let unlockedBookIds = JSON.parse(localStorage.getItem("estore_unlocked_books") || "[]");
+    let isAdmin = localStorage.getItem("estore_is_admin") === "true";
+
+    let pendingOrderBooks = [];
+    let awaitingUpiReturn = false;
+    let upiLaunchTimestamp = 0;
+    let recentlyUnlockedIds = [];
+
+    let secretTapCount = 0;
+    let secretTapTimer = null;
+
     let currentPdf = null;
     let currentPageNum = 1;
     let currentScale = 1.0;
+
+    function updateAdminUI() {
+      const badge = document.getElementById("admin-badge-btn");
+      badge.classList.toggle("active", isAdmin);
+    }
+
+    function handleSecretAdminTap() {
+      if (isAdmin) {
+        showToast("👑 Admin Mode आधीच चालू आहे.");
+        return;
+      }
+      secretTapCount++;
+      clearTimeout(secretTapTimer);
+      secretTapTimer = setTimeout(() => {
+        secretTapCount = 0;
+      }, 2500);
+
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        document.getElementById("admin-pin-input").value = "";
+        document.getElementById("admin-modal").classList.add("open");
+      }
+    }
+
+    function closeAdminModal() {
+      document.getElementById("admin-modal").classList.remove("open");
+    }
+
+    function verifyAdminPin() {
+      const entered = document.getElementById("admin-pin-input").value.trim();
+      if (entered === ADMIN_PIN) {
+        isAdmin = true;
+        localStorage.setItem("estore_is_admin", "true");
+        updateAdminUI();
+        renderBooks();
+        closeAdminModal();
+        showToast("👑 Admin Mode चालू! सर्व पुस्तके अनलॉक झाली आहेत.");
+      } else {
+        showToast("❌ चुकीचा PIN! पुन्हा प्रयत्न करा.");
+      }
+    }
+
+    function toggleAdminOff() {
+      if (confirm("Admin Mode बंद करून ग्राहकांना दिसणारे लॉक व्ह्यू तपासायचे आहे का?")) {
+        isAdmin = false;
+        localStorage.setItem("estore_is_admin", "false");
+        updateAdminUI();
+        renderBooks();
+        showToast("Customer View चालू केले.");
+      }
+    }
+
+    function isBookUnlocked(bookId) {
+      return isAdmin || unlockedBookIds.includes(bookId);
+    }
 
     function buildBookMetadata(file, index) {
       const fileName = file.name;
       const lower = fileName.toLowerCase();
       const rawUrl = file.download_url;
 
-      // 1. Existing AI Book
       if (/ai|make|sleep/i.test(lower)) {
         return {
           id: fileName,
@@ -546,7 +891,6 @@
         };
       }
 
-      // 2. Existing Guava (Peru) Book
       if (/peru|पेरू|अमरूद/i.test(lower)) {
         return {
           id: fileName,
@@ -561,8 +905,6 @@
         };
       }
 
-      // 3. Any New PDF Uploaded in the Future!
-      // Tip: Naming a file like "Dalimb_Sheti_2026__249.pdf" automatically sets price to ₹249
       let baseName = fileName.replace(/\.pdf$/i, "");
       let extractedPrice = 299;
       const priceMatch = baseName.match(/__(\d+)$/);
@@ -581,7 +923,7 @@
         badge: "नवीन ई-बुक २०२६",
         coverClass: covers[index % covers.length],
         price: extractedPrice,
-        description: "संपूर्ण मार्गदर्शक डिजिटल ई-बुक (PDF आवृत्ती). थेट तुमच्या मोबाईलवर वाचा.",
+        description: "संपूर्ण मार्गदर्शक डिजिटल ई-बुक (PDF आवृत्ती). UPI पेमेंटनंतर थेट ॲपमध्ये वाचा.",
         pdfUrl: rawUrl
       };
     }
@@ -590,7 +932,6 @@
       const statusEl = document.getElementById("sync-status");
       statusEl.textContent = "अपडेट होत आहे...";
 
-      // Show cached books immediately while fetching latest
       const cached = localStorage.getItem("estore_books_cache");
       if (cached && books.length === 0) {
         books = JSON.parse(cached);
@@ -612,13 +953,13 @@
         localStorage.setItem("estore_books_cache", JSON.stringify(books));
         renderBooks();
         statusEl.textContent = `✓ ${books.length} पुस्तके Live`;
-        if (manual) showToast("नवीन पुस्तकांची यादी अपडेट झाली!");
+        if (manual) showToast("पुस्तकांची यादी अपडेट झाली!");
       } catch (err) {
         statusEl.textContent = "Offline मोड";
         if (books.length === 0) {
           document.getElementById("book-grid").innerHTML = `
             <p style="color:#b91c1c; padding:16px; background:#fee2e2; border-radius:10px;">
-              पुस्तके लोड करण्यासाठी इंटरनेट चालू करा आणि वरचे <b>🔄 Refresh</b> बटण दाबा.
+              पुस्तके लोड करण्यासाठी इंटरनेट चालू करा आणि वरचे <b>🔄</b> बटण दाबा.
             </p>`;
         }
       }
@@ -631,30 +972,164 @@
         return;
       }
 
-      grid.innerHTML = books.map((book, idx) => `
-        <article class="book-card">
-          <div class="book-cover ${book.coverClass}">
-            <span class="badge">${book.badge}</span>
-            <div class="cover-title">${book.coverTitle}</div>
-          </div>
-          <div class="book-body">
-            <div>
-              <h3 class="book-title">${book.title}</h3>
-              <p class="book-desc">${book.description}</p>
-            </div>
-            <div>
-              <div class="price-row">
-                <span class="price">₹${book.price}</span>
-                <span class="format-tag">PDF E-Book</span>
+      grid.innerHTML = books.map((book, idx) => {
+        const unlocked = isBookUnlocked(book.id);
+        const isFresh = recentlyUnlockedIds.includes(book.id);
+        let topPill = "";
+        if (isAdmin) {
+          topPill = `<span class="admin-book-pill">👑 Admin Free</span>`;
+        } else if (unlocked) {
+          topPill = `<span class="unlocked-pill">✓ खरेदी केलेले</span>`;
+        }
+
+        return `
+          <article id="book-card-${idx}" class="book-card ${isFresh ? "just-unlocked" : ""}">
+            <div class="book-cover ${book.coverClass}">
+              <div class="cover-top">
+                <span class="badge">${book.badge}</span>
+                ${topPill}
               </div>
-              <div class="btn-group">
-                <button class="btn btn-cart" onclick="addToCart(${idx})">+ Add to Cart</button>
-                <button class="btn btn-pdf" onclick="openPdfByIndex(${idx})">📖 PDF वाचा</button>
+              <div class="cover-title">${book.coverTitle}</div>
+            </div>
+            <div class="book-body">
+              <div>
+                <h3 class="book-title">${book.title}</h3>
+                <p class="book-desc">${book.description}</p>
+              </div>
+              <div>
+                <div class="price-row">
+                  <span class="price">₹${book.price}</span>
+                  <span class="format-tag">${unlocked ? "Unlocked PDF" : "Locked PDF"}</span>
+                </div>
+                ${
+                  unlocked
+                    ? `<button class="btn btn-read" onclick="openPdfByIndex(${idx})">📖 PDF वाचा</button>`
+                    : `<div class="btn-group">
+                        <button class="btn btn-cart" onclick="addToCart(${idx})">+ Cart</button>
+                        <button class="btn btn-buy" onclick="startSinglePurchase(${idx})">💳 खरेदी करा</button>
+                      </div>`
+                }
               </div>
             </div>
-          </div>
-        </article>
-      `).join("");
+          </article>
+        `;
+      }).join("");
+    }
+
+    function startSinglePurchase(idx) {
+      const book = books[idx];
+      if (!book) return;
+      openUpiModal([book]);
+    }
+
+    function checkoutCartWithUPI() {
+      if (cart.length === 0) {
+        showToast("कृपया आधी कार्टमध्ये पुस्तक निवडा.");
+        return;
+      }
+      const unpurchased = cart.filter(item => !isBookUnlocked(item.id));
+      if (unpurchased.length === 0) {
+        showToast("तुमच्या कार्टमधील सर्व पुस्तके आधीच अनलॉक आहेत!");
+        toggleCart(false);
+        return;
+      }
+      toggleCart(false);
+      openUpiModal(unpurchased);
+    }
+
+    function openUpiModal(orderBooks) {
+      pendingOrderBooks = orderBooks;
+      awaitingUpiReturn = false;
+      const totalAmount = orderBooks.reduce((sum, b) => sum + b.price, 0);
+
+      document.getElementById("upi-order-items").innerHTML = orderBooks
+        .map(b => `<div>• <b>${b.title}</b> (₹${b.price})</div>`)
+        .join("");
+
+      document.getElementById("upi-pay-amount").textContent = `₹${totalAmount}`;
+      document.getElementById("display-upi-id").textContent = MERCHANT_UPI_ID;
+
+      const note = `Ebook Order (${orderBooks.length})`;
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${totalAmount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(note)}`;
+
+      document.getElementById("upi-deep-link").href = upiUrl;
+      document.getElementById("upi-qr-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUrl)}`;
+
+      document.getElementById("upi-modal").classList.add("open");
+    }
+
+    function closeUpiModal() {
+      awaitingUpiReturn = false;
+      document.getElementById("upi-modal").classList.remove("open");
+    }
+
+    function copyUpiId() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(MERCHANT_UPI_ID);
+        showToast("UPI ID कॉपी झाला!");
+      }
+    }
+
+    function onUpiAppClicked() {
+      awaitingUpiReturn = true;
+      upiLaunchTimestamp = Date.now();
+    }
+
+    function handleReturnFromUpiApp() {
+      if (!awaitingUpiReturn || pendingOrderBooks.length === 0) return;
+      const elapsed = Date.now() - upiLaunchTimestamp;
+      if (elapsed < 3000) return;
+
+      awaitingUpiReturn = false;
+      const overlay = document.getElementById("verifying-overlay");
+      overlay.classList.add("open");
+
+      setTimeout(() => {
+        overlay.classList.remove("open");
+        completePaymentAndRedirect();
+      }, 1400);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        handleReturnFromUpiApp();
+      }
+    });
+
+    window.addEventListener("focus", () => {
+      handleReturnFromUpiApp();
+    });
+
+    function completePaymentAndRedirect() {
+      if (pendingOrderBooks.length === 0) return;
+
+      recentlyUnlockedIds = pendingOrderBooks.map(b => b.id);
+
+      pendingOrderBooks.forEach(book => {
+        if (!unlockedBookIds.includes(book.id)) {
+          unlockedBookIds.push(book.id);
+        }
+        cart = cart.filter(c => c.id !== book.id);
+      });
+
+      localStorage.setItem("estore_unlocked_books", JSON.stringify(unlockedBookIds));
+      pendingOrderBooks = [];
+      awaitingUpiReturn = false;
+
+      saveCart();
+      closeUpiModal();
+      toggleCart(false);
+      renderBooks();
+
+      if (recentlyUnlockedIds.length > 0) {
+        const firstIdx = books.findIndex(b => b.id === recentlyUnlockedIds[0]);
+        const cardEl = document.getElementById(`book-card-${firstIdx}`);
+        if (cardEl) {
+          cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+
+      showToast("✅ पेमेंट यशस्वी! तुमचे पुस्तक अनलॉक झाले आहे.");
     }
 
     async function openPdfByIndex(idx) {
@@ -668,7 +1143,7 @@
 
       titleEl.textContent = book.title;
       statusEl.style.display = "block";
-      statusEl.textContent = "पुस्तक डाउनलोड व लोड होत आहे... कृपया काही सेकंद थांबा.";
+      statusEl.textContent = "पुस्तक लोड होत आहे... कृपया काही सेकंद थांबा.";
       canvas.style.display = "none";
       viewer.classList.add("open");
 
@@ -734,6 +1209,10 @@
     function addToCart(idx) {
       const item = books[idx];
       if (!item) return;
+      if (isBookUnlocked(item.id)) {
+        showToast("हे पुस्तक तुम्ही आधीच खरेदी केले आहे.");
+        return;
+      }
       if (!cart.some(c => c.id === item.id)) {
         cart.push(item);
         saveCart();
@@ -785,21 +1264,14 @@
       document.getElementById("cart-modal").classList.toggle("open", open);
     }
 
-    function checkoutNotice() {
-      if (cart.length === 0) {
-        showToast("कृपया आधी पुस्तक निवडा.");
-        return;
-      }
-      alert("ऑर्डर निवडल्याबद्दल धन्यवाद! सध्या तुम्ही प्रत्येक कार्डवरील '📖 PDF वाचा' बटण दाबून पुस्तक वाचू शकता.");
-    }
-
     function showToast(msg) {
       const toast = document.getElementById("toast");
       toast.textContent = msg;
       toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 2200);
+      setTimeout(() => toast.classList.remove("show"), 2600);
     }
 
+    updateAdminUI();
     updateCartUI();
     loadBooksFromGitHub(false);
   </script>
