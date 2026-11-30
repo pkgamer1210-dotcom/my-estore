@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Digital E-Book Store 2026</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script src="pdf.min.js"></script>
   <script>
     if (typeof pdfjsLib === "undefined") {
@@ -388,94 +389,6 @@
       margin: 16px 0;
     }
 
-    /* UPI Payment Box */
-    .upi-summary {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-
-    .upi-amount-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed #cbd5e1;
-      font-weight: 800;
-      font-size: 1.15rem;
-      color: var(--accent);
-    }
-
-    .upi-app-btn {
-      width: 100%;
-      background: linear-gradient(135deg, #1d4ed8, #2563eb);
-      color: #ffffff;
-      padding: 14px;
-      border-radius: 10px;
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
-    }
-
-    .auto-note {
-      font-size: 0.82rem;
-      color: #15803d;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      padding: 8px 12px;
-      border-radius: 8px;
-      text-align: center;
-      margin-bottom: 14px;
-      font-weight: 600;
-    }
-
-    .qr-section {
-      text-align: center;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-
-    .qr-section img {
-      width: 170px;
-      height: 170px;
-      border-radius: 8px;
-      border: 4px solid #ffffff;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-      margin-bottom: 8px;
-    }
-
-    .upi-id-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #0f172a;
-      margin-top: 4px;
-    }
-
-    .copy-mini-btn {
-      background: #e0e7ff;
-      color: #1e40af;
-      border: none;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
     .utr-input {
       width: 100%;
       padding: 12px;
@@ -495,39 +408,6 @@
       border-radius: 10px;
       font-size: 0.95rem;
       font-weight: 800;
-    }
-
-    /* Verifying Overlay */
-    .verifying-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.88);
-      z-index: 450;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      text-align: center;
-      padding: 20px;
-    }
-
-    .verifying-overlay.open {
-      display: flex;
-    }
-
-    .spinner {
-      width: 44px;
-      height: 44px;
-      border: 4px solid rgba(255, 255, 255, 0.25);
-      border-top-color: #22c55e;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin-bottom: 14px;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
     }
 
     /* In-App PDF Reader */
@@ -665,7 +545,7 @@
 
   <section class="hero">
     <h1>प्रीमियम ई-बुक्स आणि डिजिटल गाईड्स २०२६</h1>
-    <p>UPI पेमेंट पूर्ण होताच तुमचे ई-बुक आपोआप अनलॉक होऊन वाचण्यासाठी उपलब्ध होईल.</p>
+    <p>UPI, कार्ड किंवा नेटबँकिंगने पेमेंट पूर्ण होताच तुमचे ई-बुक आपोआप अनलॉक होईल.</p>
   </section>
 
   <main class="container">
@@ -690,60 +570,10 @@
         <span>एकूण रक्कम (Total):</span>
         <span id="cart-total-price">₹0</span>
       </div>
-      <button class="btn btn-buy" style="width: 100%; padding: 13px;" onclick="checkoutCartWithUPI()">
-        💳 UPI ने पेमेंट करा (Pay Now)
+      <button class="btn btn-buy" style="width: 100%; padding: 13px;" onclick="checkoutCartWithRazorpay()">
+        💳 Razorpay ने पेमेंट करा (Pay Now)
       </button>
     </div>
-  </div>
-
-  <!-- UPI Payment Modal -->
-  <div class="modal-backdrop" id="upi-modal" onclick="if(event.target===this) closeUpiModal()">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3>UPI पेमेंट करा</h3>
-        <button class="close-btn" onclick="closeUpiModal()">✕</button>
-      </div>
-
-      <div class="upi-summary">
-        <div id="upi-order-items" style="font-size:0.88rem; color:#334155; line-height:1.5;"></div>
-        <div class="upi-amount-row">
-          <span>भरावयाची रक्कम:</span>
-          <span id="upi-pay-amount">₹0</span>
-        </div>
-      </div>
-
-      <a id="upi-deep-link" href="#" class="btn upi-app-btn" onclick="onUpiAppClicked()">
-        📲 GPay / PhonePe / Paytm उघडा
-      </a>
-
-      <div class="auto-note">
-        ✨ पेमेंट पूर्ण करून ॲपवर परत येताच तुमचे पुस्तक आपोआप अनलॉक होईल!
-      </div>
-
-      <div class="qr-section">
-        <div style="font-size:0.82rem; color:#475569; margin-bottom:8px; font-weight:600;">
-          दुसऱ्या फोनने पेमेंट करण्यासाठी QR स्कॅन करा:
-        </div>
-        <img id="upi-qr-img" src="" alt="UPI QR Code" />
-        <div>
-          <span class="upi-id-pill">
-            <span id="display-upi-id">9922327564-3@ybl</span>
-            <button class="copy-mini-btn" onclick="copyUpiId()">कॉपी</button>
-          </span>
-        </div>
-      </div>
-
-      <button class="btn verify-btn" onclick="completePaymentAndRedirect()">
-        ✅ पेमेंट पूर्ण झाले — पुस्तक अनलॉक करा
-      </button>
-    </div>
-  </div>
-
-  <!-- Auto-Return Verifying Overlay -->
-  <div class="verifying-overlay" id="verifying-overlay">
-    <div class="spinner"></div>
-    <h3 style="margin-bottom:6px;">पेमेंट कन्फर्म होत आहे...</h3>
-    <p style="font-size:0.9rem; color:#cbd5e1;">तुमचे पुस्तक अनलॉक करून मुख्य पेजवर नेत आहोत.</p>
   </div>
 
   <!-- Admin PIN Modal -->
@@ -792,7 +622,7 @@
   <div class="toast" id="toast">सूचना</div>
 
   <script>
-    const MERCHANT_UPI_ID = "9922327564-3@ybl";
+    const RAZORPAY_KEY_ID = "rzp_live_TG6bOSeu4NHXhq";
     const MERCHANT_NAME = "Pranav Khandekar";
     const ADMIN_PIN = "2026";
 
@@ -804,10 +634,6 @@
     let cart = JSON.parse(localStorage.getItem("estore_cart_live") || "[]");
     let unlockedBookIds = JSON.parse(localStorage.getItem("estore_unlocked_books") || "[]");
     let isAdmin = localStorage.getItem("estore_is_admin") === "true";
-
-    let pendingOrderBooks = [];
-    let awaitingUpiReturn = false;
-    let upiLaunchTimestamp = 0;
     let recentlyUnlockedIds = [];
 
     let secretTapCount = 0;
@@ -923,7 +749,7 @@
         badge: "नवीन ई-बुक २०२६",
         coverClass: covers[index % covers.length],
         price: extractedPrice,
-        description: "संपूर्ण मार्गदर्शक डिजिटल ई-बुक (PDF आवृत्ती). UPI पेमेंटनंतर थेट ॲपमध्ये वाचा.",
+        description: "संपूर्ण मार्गदर्शक डिजिटल ई-बुक (PDF आवृत्ती). पेमेंटनंतर थेट ॲपमध्ये वाचा.",
         pdfUrl: rawUrl
       };
     }
@@ -956,7 +782,7 @@
         if (manual) showToast("पुस्तकांची यादी अपडेट झाली!");
       } catch (err) {
         statusEl.textContent = "Offline मोड";
-        if (books.length === 0) {
+               if (books.length === 0) {
           document.getElementById("book-grid").innerHTML = `
             <p style="color:#b91c1c; padding:16px; background:#fee2e2; border-radius:10px;">
               पुस्तके लोड करण्यासाठी इंटरनेट चालू करा आणि वरचे <b>🔄</b> बटण दाबा.
@@ -975,6 +801,7 @@
       grid.innerHTML = books.map((book, idx) => {
         const unlocked = isBookUnlocked(book.id);
         const isFresh = recentlyUnlockedIds.includes(book.id);
+
         let topPill = "";
         if (isAdmin) {
           topPill = `<span class="admin-book-pill">👑 Admin Free</span>`;
@@ -1016,13 +843,14 @@
       }).join("");
     }
 
+    // Razorpay Payment Integration
     function startSinglePurchase(idx) {
       const book = books[idx];
       if (!book) return;
-      openUpiModal([book]);
+      launchRazorpayCheckout([book]);
     }
 
-    function checkoutCartWithUPI() {
+    function checkoutCartWithRazorpay() {
       if (cart.length === 0) {
         showToast("कृपया आधी कार्टमध्ये पुस्तक निवडा.");
         return;
@@ -1034,78 +862,68 @@
         return;
       }
       toggleCart(false);
-      openUpiModal(unpurchased);
+      launchRazorpayCheckout(unpurchased);
     }
 
-    function openUpiModal(orderBooks) {
-      pendingOrderBooks = orderBooks;
-      awaitingUpiReturn = false;
+    function ensureRazorpayLoaded() {
+      return new Promise((resolve, reject) => {
+        if (typeof Razorpay !== "undefined") {
+          resolve();
+          return;
+        }
+        const script = document.createElement("script");
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error("Razorpay लोड होऊ शकले नाही. इंटरनेट तपासा."));
+        document.head.appendChild(script);
+      });
+    }
+
+    async function launchRazorpayCheckout(orderBooks) {
+      try {
+        showToast("पेमेंट गेटवे उघडत आहे...");
+        await ensureRazorpayLoaded();
+      } catch (err) {
+        showToast("⚠️ इंटरनेट कनेक्शन तपासा.");
+        return;
+      }
+
       const totalAmount = orderBooks.reduce((sum, b) => sum + b.price, 0);
+      const descriptionText = orderBooks.length === 1
+        ? orderBooks[0].title.slice(0, 120)
+        : `${orderBooks.length} E-Books Purchase`;
 
-      document.getElementById("upi-order-items").innerHTML = orderBooks
-        .map(b => `<div>• <b>${b.title}</b> (₹${b.price})</div>`)
-        .join("");
+      const options = {
+        key: RAZORPAY_KEY_ID,
+        amount: Math.round(totalAmount * 100),
+        currency: "INR",
+        name: MERCHANT_NAME,
+        description: descriptionText,
+        theme: {
+          color: "#1d4ed8"
+        },
+        handler: function (response) {
+          unlockBooksAfterPayment(orderBooks, response.razorpay_payment_id);
+        },
+        modal: {
+          ondismiss: function () {
+            showToast("पेमेंट पूर्ण झाले नाही. पुस्तक लॉकच आहे.");
+          }
+        }
+      };
 
-      document.getElementById("upi-pay-amount").textContent = `₹${totalAmount}`;
-      document.getElementById("display-upi-id").textContent = MERCHANT_UPI_ID;
-
-      const note = `Ebook Order (${orderBooks.length})`;
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${totalAmount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(note)}`;
-
-      document.getElementById("upi-deep-link").href = upiUrl;
-      document.getElementById("upi-qr-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUrl)}`;
-
-      document.getElementById("upi-modal").classList.add("open");
+      const rzp = new Razorpay(options);
+      rzp.on("payment.failed", function (response) {
+        const reason = (response.error && response.error.description) || "पेमेंट अयशस्वी झाले.";
+        showToast(`❌ ${reason}`);
+      });
+      rzp.open();
     }
 
-    function closeUpiModal() {
-      awaitingUpiReturn = false;
-      document.getElementById("upi-modal").classList.remove("open");
-    }
+    function unlockBooksAfterPayment(purchasedBooks, paymentId) {
+      recentlyUnlockedIds = purchasedBooks.map(b => b.id);
 
-    function copyUpiId() {
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(MERCHANT_UPI_ID);
-        showToast("UPI ID कॉपी झाला!");
-      }
-    }
-
-    function onUpiAppClicked() {
-      awaitingUpiReturn = true;
-      upiLaunchTimestamp = Date.now();
-    }
-
-    function handleReturnFromUpiApp() {
-      if (!awaitingUpiReturn || pendingOrderBooks.length === 0) return;
-      const elapsed = Date.now() - upiLaunchTimestamp;
-      if (elapsed < 3000) return;
-
-      awaitingUpiReturn = false;
-      const overlay = document.getElementById("verifying-overlay");
-      overlay.classList.add("open");
-
-      setTimeout(() => {
-        overlay.classList.remove("open");
-        completePaymentAndRedirect();
-      }, 1400);
-    }
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") {
-        handleReturnFromUpiApp();
-      }
-    });
-
-    window.addEventListener("focus", () => {
-      handleReturnFromUpiApp();
-    });
-
-    function completePaymentAndRedirect() {
-      if (pendingOrderBooks.length === 0) return;
-
-      recentlyUnlockedIds = pendingOrderBooks.map(b => b.id);
-
-      pendingOrderBooks.forEach(book => {
+      purchasedBooks.forEach(book => {
         if (!unlockedBookIds.includes(book.id)) {
           unlockedBookIds.push(book.id);
         }
@@ -1113,11 +931,16 @@
       });
 
       localStorage.setItem("estore_unlocked_books", JSON.stringify(unlockedBookIds));
-      pendingOrderBooks = [];
-      awaitingUpiReturn = false;
+
+      const receipts = JSON.parse(localStorage.getItem("estore_payment_receipts") || "[]");
+      receipts.push({
+        paymentId: paymentId,
+        books: purchasedBooks.map(b => b.title),
+        date: new Date().toISOString()
+      });
+      localStorage.setItem("estore_payment_receipts", JSON.stringify(receipts));
 
       saveCart();
-      closeUpiModal();
       toggleCart(false);
       renderBooks();
 
@@ -1132,6 +955,7 @@
       showToast("✅ पेमेंट यशस्वी! तुमचे पुस्तक अनलॉक झाले आहे.");
     }
 
+    // In-App PDF Reader
     async function openPdfByIndex(idx) {
       const book = books[idx];
       if (!book) return;
@@ -1206,6 +1030,7 @@
       currentPdf = null;
     }
 
+    // Cart Functions
     function addToCart(idx) {
       const item = books[idx];
       if (!item) return;
