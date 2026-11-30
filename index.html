@@ -6,14 +6,7 @@
   <title>Digital E-Book Store 2026</title>
   <script src="pdf.min.js"></script>
   <script>
-    if (typeof pdfjsLib === "undefined") {
-      const fallbackScript = document.createElement("script");
-      fallbackScript.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
-      fallbackScript.onload = () => {
-        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-      };
-      document.head.appendChild(fallbackScript);
-    } else {
+    if (typeof pdfjsLib !== "undefined") {
       pdfjsLib.GlobalWorkerOptions.workerSrc = "pdf.worker.min.js";
     }
   </script>
@@ -228,7 +221,6 @@
       color: #ffffff;
     }
 
-    /* Cart Modal */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -300,7 +292,6 @@
       margin: 16px 0;
     }
 
-    /* Fullscreen In-App PDF Reader */
     .pdf-modal {
       display: none;
       position: fixed;
@@ -365,9 +356,9 @@
       padding: 20px;
       border-radius: 10px;
       margin: auto;
-      max-width: 90%;
+      max-width: 92%;
       line-height: 1.6;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
     .pdf-controls {
@@ -436,7 +427,6 @@
     <div class="book-grid" id="book-grid"></div>
   </main>
 
-  <!-- Cart Modal -->
   <div class="modal-backdrop" id="cart-modal" onclick="if(event.target===this) toggleCart(false)">
     <div class="modal-box">
       <div class="modal-header">
@@ -454,7 +444,6 @@
     </div>
   </div>
 
-  <!-- In-App PDF Reader Modal -->
   <div class="pdf-modal" id="pdf-viewer-modal">
     <div class="pdf-topbar">
       <div class="pdf-title" id="pdf-viewer-title">E-Book Reader</div>
@@ -487,7 +476,7 @@
         coverClass: "cover-ai",
         price: 299,
         description: "Step-by-step AI automation systems, smart prompt workflows, and digital productivity strategies built for 2026.",
-        pdfFile: "assets/Make_AI_Work_While_You_Sleep_Bestseller_2026.pdf"
+        pdfFile: "assets/book1.pdf"
       },
       {
         id: 2,
@@ -497,11 +486,11 @@
         coverClass: "cover-agri",
         price: 399,
         description: "सघन पेरू लागवड तंत्रज्ञान, छाटणी व बहार व्यवस्थापन, खत-पाणी नियोजन आणि पेरू प्रक्रिया उद्योगाचे संपूर्ण व्यावसायिक मार्गदर्शन.",
-        pdfFile: "assets/peru-sheti-2026.pdf"
+        pdfFile: "assets/book2.pdf"
       }
     ];
 
-    let cart = JSON.parse(localStorage.getItem("estore_cart_v3") || "[]");
+    let cart = JSON.parse(localStorage.getItem("estore_cart_v4") || "[]");
     let currentPdf = null;
     let currentPageNum = 1;
     let currentScale = 1.0;
@@ -547,9 +536,6 @@
       viewer.classList.add("open");
 
       try {
-        if (typeof pdfjsLib === "undefined") {
-          throw new Error("PDF रीडर लायब्ररी लोड झाली नाही.");
-        }
         const loadingTask = pdfjsLib.getDocument(pdfPath);
         currentPdf = await loadingTask.promise;
         currentPageNum = 1;
@@ -558,7 +544,7 @@
         canvas.style.display = "block";
         await renderPdfPage(currentPageNum);
       } catch (err) {
-        statusEl.innerHTML = `⚠️ <b>PDF उघडता आली नाही!</b><br><br>कारण: <code>${pdfPath}</code> ही फाईल <b>assets</b> फोल्डरमध्ये सापडली नाही किंवा नाव जुळत नाही.<br><br>तांत्रिक माहिती: ${err.message}`;
+        statusEl.innerHTML = `⚠️ <b>PDF फाईल अजून GitHub वर अपलोड केलेली नाही!</b><br><br>तुमच्या <b>my-estore/assets</b> फोल्डरमध्ये दोन्ही PDF फाईल्स (25 MB पेक्षा लहान) अपलोड करून नवीन APK डाउनलोड करा.<br><br>तांत्रिक माहिती: ${err.message}`;
       }
     }
 
@@ -625,7 +611,7 @@
     }
 
     function saveCart() {
-      localStorage.setItem("estore_cart_v3", JSON.stringify(cart));
+      localStorage.setItem("estore_cart_v4", JSON.stringify(cart));
       updateCartUI();
     }
 
