@@ -26,11 +26,36 @@ jobs:
 
       - name: Prepare web assets
         run: |
-          mkdir -p www
+          mkdir -p www/assets
           cp index.html www/index.html
-          cp -r *.css *.js assets images www/ 2>/dev/null || true
           curl -sL https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js -o www/pdf.min.js
           curl -sL https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js -o www/pdf.worker.min.js
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            function findPdfs(dir) {
+              let results = [];
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                if ([".git", "www", "node_modules", "android"].includes(entry.name)) continue;
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) results = results.concat(findPdfs(full));
+                else if (entry.name.toLowerCase().endsWith(".pdf")) results.push(full);
+              }
+              return results;
+            }
+            const pdfs = findPdfs(".");
+            console.log("Found PDFs:", pdfs);
+            const aiPdf = pdfs.find(p => /ai|make|sleep/i.test(path.basename(p)));
+            const agriPdf = pdfs.find(p => p !== aiPdf);
+            if (aiPdf) {
+              fs.copyFileSync(aiPdf, "www/assets/book1.pdf");
+              console.log("Mapped book1.pdf <-", aiPdf);
+            }
+            if (agriPdf) {
+              fs.copyFileSync(agriPdf, "www/assets/book2.pdf");
+              console.log("Mapped book2.pdf <-", agriPdf);
+            }
+          '
 
       - name: Initialize Capacitor and add Android
         run: |
