@@ -4,10 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Digital E-Book Store 2026</title>
+  <script src="pdf.min.js"></script>
+  <script>
+    if (typeof pdfjsLib === "undefined") {
+      const fallbackScript = document.createElement("script");
+      fallbackScript.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+      fallbackScript.onload = () => {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      };
+      document.head.appendChild(fallbackScript);
+    } else {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "pdf.worker.min.js";
+    }
+  </script>
   <style>
     :root {
       --primary: #1d4ed8;
-      --primary-dark: #1e40af;
       --accent: #16a34a;
       --bg: #f1f5f9;
       --card: #ffffff;
@@ -29,7 +41,6 @@
       padding-bottom: 80px;
     }
 
-    /* Top App Bar */
     header {
       position: sticky;
       top: 0;
@@ -46,7 +57,6 @@
     .brand {
       font-size: 1.15rem;
       font-weight: 700;
-      letter-spacing: 0.3px;
     }
 
     .brand span {
@@ -62,12 +72,8 @@
       font-weight: 600;
       font-size: 0.9rem;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
-    /* Hero Banner */
     .hero {
       background: linear-gradient(135deg, #1e3a8a, #2563eb);
       color: #ffffff;
@@ -88,7 +94,6 @@
       margin: 0 auto;
     }
 
-    /* Container & Grid */
     .container {
       max-width: 900px;
       margin: 20px auto;
@@ -99,7 +104,6 @@
       font-size: 1.15rem;
       font-weight: 700;
       margin-bottom: 14px;
-      color: var(--text);
     }
 
     .book-grid {
@@ -108,7 +112,6 @@
       gap: 18px;
     }
 
-    /* Book Card */
     .book-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -122,8 +125,7 @@
     .book-cover {
       padding: 22px 18px;
       color: #ffffff;
-      position: relative;
-      min-height: 155px;
+      min-height: 150px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -144,7 +146,6 @@
       border-radius: 999px;
       font-size: 0.75rem;
       font-weight: 700;
-      text-transform: uppercase;
     }
 
     .cover-title {
@@ -215,10 +216,6 @@
       text-align: center;
       cursor: pointer;
       border: none;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .btn-cart {
@@ -268,8 +265,8 @@
     .close-btn {
       background: #f1f5f9;
       border: none;
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       font-size: 1.1rem;
       font-weight: 700;
@@ -285,11 +282,6 @@
       gap: 10px;
     }
 
-    .cart-item-title {
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-
     .remove-btn {
       background: #fee2e2;
       color: #b91c1c;
@@ -298,7 +290,6 @@
       border-radius: 6px;
       font-size: 0.8rem;
       font-weight: 600;
-      cursor: pointer;
     }
 
     .cart-total {
@@ -307,6 +298,101 @@
       font-size: 1.15rem;
       font-weight: 800;
       margin: 16px 0;
+    }
+
+    /* Fullscreen In-App PDF Reader */
+    .pdf-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      z-index: 500;
+      flex-direction: column;
+    }
+
+    .pdf-modal.open {
+      display: flex;
+    }
+
+    .pdf-topbar {
+      background: #1e293b;
+      color: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pdf-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pdf-close {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .pdf-canvas-area {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 12px;
+      background: #334155;
+    }
+
+    #pdf-canvas {
+      background: #ffffff;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      max-width: none;
+    }
+
+    .pdf-status {
+      color: #f8fafc;
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 10px;
+      margin: auto;
+      max-width: 90%;
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    .pdf-controls {
+      background: #1e293b;
+      color: #ffffff;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pdf-nav-btn {
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .pdf-nav-btn:disabled {
+      background: #475569;
+      opacity: 0.6;
     }
 
     .toast {
@@ -350,7 +436,7 @@
     <div class="book-grid" id="book-grid"></div>
   </main>
 
-  <!-- Cart Drawer -->
+  <!-- Cart Modal -->
   <div class="modal-backdrop" id="cart-modal" onclick="if(event.target===this) toggleCart(false)">
     <div class="modal-box">
       <div class="modal-header">
@@ -365,6 +451,27 @@
       <button class="btn btn-pdf" style="width: 100%; padding: 13px;" onclick="checkoutNotice()">
         Proceed / Order E-Books
       </button>
+    </div>
+  </div>
+
+  <!-- In-App PDF Reader Modal -->
+  <div class="pdf-modal" id="pdf-viewer-modal">
+    <div class="pdf-topbar">
+      <div class="pdf-title" id="pdf-viewer-title">E-Book Reader</div>
+      <button class="pdf-close" onclick="closePdf()">बंद करा ✕</button>
+    </div>
+    <div class="pdf-canvas-area" id="pdf-canvas-area">
+      <div class="pdf-status" id="pdf-status">पुस्तक लोड होत आहे...</div>
+      <canvas id="pdf-canvas" style="display:none;"></canvas>
+    </div>
+    <div class="pdf-controls">
+      <button class="pdf-nav-btn" id="prev-page-btn" onclick="changePage(-1)">◀ मागील</button>
+      <span id="pdf-page-info" style="font-size:0.88rem; font-weight:600;">पान 1 / 1</span>
+      <div style="display:flex; gap:6px;">
+        <button class="pdf-nav-btn" onclick="changeZoom(-0.2)">−</button>
+        <button class="pdf-nav-btn" onclick="changeZoom(0.2)">+</button>
+      </div>
+      <button class="pdf-nav-btn" id="next-page-btn" onclick="changePage(1)">पुढील ▶</button>
     </div>
   </div>
 
@@ -390,11 +497,14 @@
         coverClass: "cover-agri",
         price: 399,
         description: "सघन पेरू लागवड तंत्रज्ञान, छाटणी व बहार व्यवस्थापन, खत-पाणी नियोजन आणि पेरू प्रक्रिया उद्योगाचे संपूर्ण व्यावसायिक मार्गदर्शन.",
-        pdfFile: "assets/आधुनिक पेरू (अमरूद) व्यावसायिक शेती व प्रक्रिया उद्योग महाग्रंथ २०२६.pdf"
+        pdfFile: "assets/peru-sheti-2026.pdf"
       }
     ];
 
-    let cart = JSON.parse(localStorage.getItem("estore_cart_v2") || "[]");
+    let cart = JSON.parse(localStorage.getItem("estore_cart_v3") || "[]");
+    let currentPdf = null;
+    let currentPageNum = 1;
+    let currentScale = 1.0;
 
     function renderBooks() {
       const grid = document.getElementById("book-grid");
@@ -416,12 +526,86 @@
               </div>
               <div class="btn-group">
                 <button class="btn btn-cart" onclick="addToCart(${book.id})">+ Add to Cart</button>
-                <a class="btn btn-pdf" href="${encodeURI(book.pdfFile)}" target="_blank" download>PDF उघडा / Download</a>
+                <button class="btn btn-pdf" onclick="openPdf('${book.pdfFile}', '${book.coverTitle.replace(/'/g, "\\'")}')">📖 PDF वाचा</button>
               </div>
             </div>
           </div>
         </article>
       `).join("");
+    }
+
+    async function openPdf(pdfPath, title) {
+      const viewer = document.getElementById("pdf-viewer-modal");
+      const titleEl = document.getElementById("pdf-viewer-title");
+      const statusEl = document.getElementById("pdf-status");
+      const canvas = document.getElementById("pdf-canvas");
+
+      titleEl.textContent = title;
+      statusEl.style.display = "block";
+      statusEl.textContent = "पुस्तक लोड होत आहे... कृपया थांबा.";
+      canvas.style.display = "none";
+      viewer.classList.add("open");
+
+      try {
+        if (typeof pdfjsLib === "undefined") {
+          throw new Error("PDF रीडर लायब्ररी लोड झाली नाही.");
+        }
+        const loadingTask = pdfjsLib.getDocument(pdfPath);
+        currentPdf = await loadingTask.promise;
+        currentPageNum = 1;
+        currentScale = 1.0;
+        statusEl.style.display = "none";
+        canvas.style.display = "block";
+        await renderPdfPage(currentPageNum);
+      } catch (err) {
+        statusEl.innerHTML = `⚠️ <b>PDF उघडता आली नाही!</b><br><br>कारण: <code>${pdfPath}</code> ही फाईल <b>assets</b> फोल्डरमध्ये सापडली नाही किंवा नाव जुळत नाही.<br><br>तांत्रिक माहिती: ${err.message}`;
+      }
+    }
+
+    async function renderPdfPage(num) {
+      if (!currentPdf) return;
+      const page = await currentPdf.getPage(num);
+      const containerWidth = Math.min(window.innerWidth - 24, 800);
+      const unscaledViewport = page.getViewport({ scale: 1 });
+      const baseScale = containerWidth / unscaledViewport.width;
+      const finalScale = baseScale * currentScale;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const viewport = page.getViewport({ scale: finalScale * dpr });
+      const canvas = document.getElementById("pdf-canvas");
+      const ctx = canvas.getContext("2d");
+
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      canvas.style.width = `${viewport.width / dpr}px`;
+      canvas.style.height = `${viewport.height / dpr}px`;
+
+      await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+
+      document.getElementById("pdf-page-info").textContent = `पान ${num} / ${currentPdf.numPages}`;
+      document.getElementById("prev-page-btn").disabled = num <= 1;
+      document.getElementById("next-page-btn").disabled = num >= currentPdf.numPages;
+      document.getElementById("pdf-canvas-area").scrollTop = 0;
+    }
+
+    function changePage(delta) {
+      if (!currentPdf) return;
+      const target = currentPageNum + delta;
+      if (target >= 1 && target <= currentPdf.numPages) {
+        currentPageNum = target;
+        renderPdfPage(currentPageNum);
+      }
+    }
+
+    function changeZoom(delta) {
+      if (!currentPdf) return;
+      currentScale = Math.min(Math.max(0.6, currentScale + delta), 2.5);
+      renderPdfPage(currentPageNum);
+    }
+
+    function closePdf() {
+      document.getElementById("pdf-viewer-modal").classList.remove("open");
+      currentPdf = null;
     }
 
     function addToCart(id) {
@@ -441,7 +625,7 @@
     }
 
     function saveCart() {
-      localStorage.setItem("estore_cart_v2", JSON.stringify(cart));
+      localStorage.setItem("estore_cart_v3", JSON.stringify(cart));
       updateCartUI();
     }
 
@@ -462,7 +646,7 @@
         return `
           <div class="cart-item">
             <div>
-              <div class="cart-item-title">${item.title}</div>
+              <div style="font-size:0.9rem; font-weight:600;">${item.title}</div>
               <div style="color:#16a34a; font-weight:700; font-size:0.9rem;">₹${item.price}</div>
             </div>
             <button class="remove-btn" onclick="removeFromCart(${item.id})">काढा</button>
@@ -482,7 +666,7 @@
         showToast("कृपया आधी पुस्तक निवडा.");
         return;
       }
-      alert("ऑर्डर निवडल्याबद्दल धन्यवाद! सध्या तुम्ही प्रत्येक कार्डवरील 'PDF उघडा / Download' बटण दाबून पुस्तक थेट वाचू शकता.");
+      alert("ऑर्डर निवडल्याबद्दल धन्यवाद! सध्या तुम्ही प्रत्येक कार्डवरील '📖 PDF वाचा' बटण दाबून पुस्तक थेट ॲपमध्ये वाचू शकता.");
     }
 
     function showToast(msg) {
