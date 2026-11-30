@@ -24,13 +24,20 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Prepare web assets
         run: |
           mkdir -p www
-          cp [iI]ndex.html www/index.html
+          if [ -f "index.html" ]; then
+            cp index.html www/index.html
+          else
+            FIRST_HTML=$(ls *.html 2>/dev/null | head -n 1)
+            if [ -n "$FIRST_HTML" ]; then
+              cp "$FIRST_HTML" www/index.html
+            else
+              echo "Error: No HTML file found in repository!"
+              exit 1
+            fi
+          fi
           cp -r *.css *.js assets images www/ 2>/dev/null || true
 
       - name: Initialize Capacitor and add Android
@@ -42,6 +49,7 @@ jobs:
 
       - name: Build Debug APK
         run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
           cd android
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x gradlew
