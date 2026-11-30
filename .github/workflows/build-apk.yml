@@ -27,18 +27,10 @@ jobs:
       - name: Prepare web assets
         run: |
           mkdir -p www
-          if [ -f "index.html" ]; then
-            cp index.html www/index.html
-          else
-            FIRST_HTML=$(ls *.html 2>/dev/null | head -n 1)
-            if [ -n "$FIRST_HTML" ]; then
-              cp "$FIRST_HTML" www/index.html
-            else
-              echo "Error: No HTML file found in repository!"
-              exit 1
-            fi
-          fi
+          cp index.html www/index.html
           cp -r *.css *.js assets images www/ 2>/dev/null || true
+          curl -sL https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js -o www/pdf.min.js
+          curl -sL https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js -o www/pdf.worker.min.js
 
       - name: Initialize Capacitor and add Android
         run: |
