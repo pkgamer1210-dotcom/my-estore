@@ -703,7 +703,7 @@
       const lower = fileName.toLowerCase();
       const rawUrl = file.download_url;
 
-      if (/ai|make|sleep/i.test(lower)) {
+      if (lower.includes("make_ai_work") || lower.includes("while_you_sleep")) {
         return {
           id: fileName,
           order: 1,
@@ -717,7 +717,7 @@
         };
       }
 
-      if (/peru|पेरू|अमरूद/i.test(lower)) {
+      if (lower.includes("peru") || lower.includes("पेरू") || lower.includes("अमरूद")) {
         return {
           id: fileName,
           order: 2,
@@ -754,35 +754,93 @@
       };
     }
 
+    function encodeRepoPath(repoPath) {
+      return repoPath.split("/").map(part => encodeURIComponent(part)).join("/");
+    }
+
+    async function fetchAllPdfFilesFresh() {
+      const fetchOpts = { cache: "no-store" };
+
+      // 1. Fetch latest branch commit to bypass GitHub CDN cache completely
+      for (const branch of ["main", "master"]) {
+        try {
+          const branchRes = await fetch(
+            `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/branches/${branch}?_=${Date.now()}`,
+            fetchOpts
+          );
+          if (!branchRes.ok) continue;
+          const branchData = await branchRes.json();
+          const treeSha = branchData?.commit?.commit?.tree?.sha || branchData?.commit?.sha;
+          if (!treeSha) continue;
+
+          const treeRes = await fetch(
+            `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/git/trees/${treeSha}?recursive=1`,
+            fetchOpts
+          );
+          if (!treeRes.ok) continue;
+          const treeData = await treeRes.json();
+          if (Array.isArray(treeData.tree)) {
+            return treeData.tree
+              .filter(item => item.type === "blob" && item.path.toLowerCase().endsWith(".pdf"))
+              .map(item => ({
+                name: item.path.split("/").pop(),
+                download_url: `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${branch}/${encodeRepoPath(item.path)}`
+              }));
+          }
+        } catch (e) {
+          // Try next method
+        }
+      }
+
+      // 2. Fallback to contents API
+      const fallbackRes = await fetch(
+        `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${ASSETS_FOLDER}?_=${Date.now()}`,
+        fetchOpts
+      );
+      if (!fallbackRes.ok) {
+        if (fallbackRes.status === 403) {
+          throw new Error("GitHub API मर्यादा पूर्ण झाली. १ मिनिटाने पुन्हा 🔄 दाबा.");
+        }
+        throw new Error("GitHub शी संपर्क होऊ शकला नाही.");
+      }
+      const files = await fallbackRes.json();
+      return files.filter(f => f.type === "file" && f.name.toLowerCase().endsWith(".pdf"));
+    }
+
     async function loadBooksFromGitHub(manual = false) {
       const statusEl = document.getElementById("sync-status");
       statusEl.textContent = "अपडेट होत आहे...";
+      if (manual) showToast("नवीन पुस्तके तपासत आहे...");
 
-      const cached = localStorage.getItem("estore_books_cache");
+      const cached = localStorage.getItem("estore_books_cache_v2");
       if (cached && books.length === 0) {
         books = JSON.parse(cached);
         renderBooks();
       }
 
       try {
-        const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${ASSETS_FOLDER}?t=${Date.now()}`;
-        const response = await fetch(apiUrl);
-        if (!response.ok) throw new Error("GitHub शी संपर्क होऊ शकला नाही.");
+        const pdfFiles = await fetchAllPdfFilesFresh();
 
-        const files = await response.json();
-        const pdfFiles = files.filter(f => f.type === "file" && f.name.toLowerCase().endsWith(".pdf"));
+        // Remove duplicate filenames if same PDF was uploaded in both folders
+        const seenNames = new Set();
+        const uniquePdfFiles = pdfFiles.filter(f => {
+          if (seenNames.has(f.name)) return false;
+          seenNames.add(f.name);
+          return true;
+        });
 
-        books = pdfFiles
+        books = uniquePdfFiles
           .map((file, idx) => buildBookMetadata(file, idx))
           .sort((a, b) => a.order - b.order);
 
-        localStorage.setItem("estore_books_cache", JSON.stringify(books));
+        localStorage.setItem("estore_books_cache_v2", JSON.stringify(books));
         renderBooks();
         statusEl.textContent = `✓ ${books.length} पुस्तके Live`;
-        if (manual) showToast("पुस्तकांची यादी अपडेट झाली!");
+        if (manual) showToast(`✓ एकूण ${books.length} पुस्तके अपडेट झाली!`);
       } catch (err) {
         statusEl.textContent = "Offline मोड";
-               if (books.length === 0) {
+        if (manual) showToast(`⚠️ ${err.message}`);
+        if (books.length === 0) {
           document.getElementById("book-grid").innerHTML = `
             <p style="color:#b91c1c; padding:16px; background:#fee2e2; border-radius:10px;">
               पुस्तके लोड करण्यासाठी इंटरनेट चालू करा आणि वरचे <b>🔄</b> बटण दाबा.
@@ -843,7 +901,7 @@
       }).join("");
     }
 
-    // Razorpay Payment Integration
+    // Razorpay Payment Integration with Explicit UPI Block
     function startSinglePurchase(idx) {
       const book = books[idx];
       if (!book) return;
@@ -899,6 +957,30 @@
         currency: "INR",
         name: MERCHANT_NAME,
         description: descriptionText,
+        method: {
+          upi: true,
+          card: true,
+          netbanking: true,
+          wallet: true
+        },
+        config: {
+          display: {
+            blocks: {
+              upi_block: {
+                name: "Pay via UPI / QR",
+                instruments: [
+                  {
+                    method: "upi"
+                  }
+                ]
+              }
+            },
+            sequence: ["block.upi_block"],
+            preferences: {
+              show_default_blocks: true
+            }
+          }
+        },
         theme: {
           color: "#1d4ed8"
         },
