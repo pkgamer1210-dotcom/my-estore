@@ -3,12 +3,53 @@ name: Build Android APK
 on:
   push:
     branches: [ main, master ]
+    paths-ignore:
+      - 'books.json'
   workflow_dispatch:
 
 jobs:
+  update-catalog:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate books.json from PDFs
+        run: |
+          python3 - << 'EOF'
+          import os, json
+
+          pdf_list = []
+          seen = set()
+          for root, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("www", "android", "node_modules")]
+              for fname in sorted(files):
+                  if fname.lower().endswith(".pdf") and fname not in seen:
+                      seen.add(fname)
+                      rel_path = os.path.relpath(os.path.join(root, fname), ".").replace("\\", "/")
+                      pdf_list.append({
+                          "name": fname,
+                          "path": rel_path
+                      })
+
+          with open("books.json", "w", encoding="utf-8") as f:
+              json.dump(pdf_list, f, ensure_ascii=False, indent=2)
+          EOF
+
+      - name: Commit books.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add books.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Auto-update books.json [skip ci]"
+            git push
+          fi
+
   build-apk:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
