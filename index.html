@@ -785,36 +785,26 @@
     async function fetchAllPdfFilesFresh() {
       const fetchOpts = { cache: "no-store" };
 
+      // 1. Primary: Fetch books.json directly from raw.githubusercontent.com (No 60/hr API rate limit!)
       for (const branch of ["main", "master"]) {
         try {
-          const branchRes = await fetch(
-            `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/branches/${branch}?_=${Date.now()}`,
-            fetchOpts
-          );
-          if (!branchRes.ok) continue;
-          const branchData = await branchRes.json();
-          const treeSha = branchData?.commit?.commit?.tree?.sha || branchData?.commit?.sha;
-          if (!treeSha) continue;
-
-          const treeRes = await fetch(
-            `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/git/trees/${treeSha}?recursive=1`,
-            fetchOpts
-          );
-          if (!treeRes.ok) continue;
-          const treeData = await treeRes.json();
-          if (Array.isArray(treeData.tree)) {
-            return treeData.tree
-              .filter(item => item.type === "blob" && item.path.toLowerCase().endsWith(".pdf"))
-              .map(item => ({
-                name: item.path.split("/").pop(),
+          const catalogUrl = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${branch}/books.json?_=${Date.now()}`;
+                const res = await fetch(catalogUrl, fetchOpts);
+          if (res.ok) {
+            const items = await res.json();
+            if (Array.isArray(items) && items.length > 0) {
+              return items.map(item => ({
+                name: item.name,
                 download_url: `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${branch}/${encodeRepoPath(item.path)}`
               }));
+            }
           }
         } catch (e) {
-          // Try next method
+          // Try next branch or fallback
         }
       }
 
+      // 2. Fallback: Single GitHub Contents API call if books.json is not generated yet
       const fallbackRes = await fetch(
         `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${ASSETS_FOLDER}?_=${Date.now()}`,
         fetchOpts
@@ -834,7 +824,7 @@
       statusEl.textContent = "अपडेट होत आहे...";
       if (manual) showToast("नवीन पुस्तके तपासत आहे...");
 
-      const cached = localStorage.getItem("estore_books_cache_v2");
+      const cached = localStorage.getItem("estore_books_cache_v2") || localStorage.getItem("estore_books_cache");
       if (cached && books.length === 0) {
         books = JSON.parse(cached);
         renderBooks();
@@ -859,7 +849,7 @@
         statusEl.textContent = `✓ ${books.length} पुस्तके Live`;
         if (manual) showToast(`✓ एकूण ${books.length} पुस्तके अपडेट झाली!`);
       } catch (err) {
-        statusEl.textContent = "Offline मोड";
+        statusEl.textContent = books.length > 0 ? `✓ ${books.length} पुस्तके (Saved)` : "Offline मोड";
         if (manual) showToast(`⚠️ ${err.message}`);
         if (books.length === 0) {
           document.getElementById("book-grid").innerHTML = `
@@ -1113,7 +1103,6 @@
 
       await page.render({ canvasContext: ctx, viewport: viewport }).promise;
 
-      // Render clickable hotspots for all links inside the PDF page
       linkLayer.innerHTML = "";
       try {
         const annotations = await page.getAnnotations();
