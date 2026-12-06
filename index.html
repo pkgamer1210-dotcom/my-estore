@@ -410,7 +410,7 @@
       font-weight: 800;
     }
 
-    /* In-App PDF Reader with Clickable Link Layer */
+    /* In-App PDF Reader with Clean Invisible Click Layer */
     .pdf-modal {
       display: none;
       position: fixed;
@@ -484,10 +484,10 @@
       position: absolute;
       display: block;
       cursor: pointer;
-      background: rgba(37, 99, 235, 0.06);
-      border-bottom: 1.5px solid rgba(37, 99, 235, 0.45);
-      border-radius: 2px;
-      -webkit-tap-highlight-color: rgba(37, 99, 235, 0.25);
+      background: transparent;
+      border: none;
+      text-decoration: none;
+      -webkit-tap-highlight-color: rgba(37, 99, 235, 0.18);
     }
 
     .pdf-status {
@@ -666,6 +666,7 @@
     let currentPdf = null;
     let currentPageNum = 1;
     let currentScale = 1.0;
+    let currentBookIndex = -1;
 
     function updateAdminUI() {
       const badge = document.getElementById("admin-badge-btn");
@@ -785,11 +786,10 @@
     async function fetchAllPdfFilesFresh() {
       const fetchOpts = { cache: "no-store" };
 
-      // 1. Primary: Fetch books.json directly from raw.githubusercontent.com (No 60/hr API rate limit!)
       for (const branch of ["main", "master"]) {
         try {
           const catalogUrl = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${branch}/books.json?_=${Date.now()}`;
-                const res = await fetch(catalogUrl, fetchOpts);
+          const res = await fetch(catalogUrl, fetchOpts);
           if (res.ok) {
             const items = await res.json();
             if (Array.isArray(items) && items.length > 0) {
@@ -804,7 +804,6 @@
         }
       }
 
-      // 2. Fallback: Single GitHub Contents API call if books.json is not generated yet
       const fallbackRes = await fetch(
         `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${ASSETS_FOLDER}?_=${Date.now()}`,
         fetchOpts
@@ -1048,10 +1047,23 @@
       showToast("✅ पेमेंट यशस्वी! तुमचे पुस्तक अनलॉक झाले आहे.");
     }
 
-    // In-App PDF Reader with Clickable Link Layer
-    async function openPdfByIndex(idx) {
+    // Open External URL reliably in Android WebView & Browsers
+    function openExternalUrl(rawUrl) {
+      let url = rawUrl.trim();
+      if (/^www\./i.test(url)) {
+        url = "https://" + url;
+      }
+      const win = window.open(url, "_blank", "noopener,noreferrer");
+      if (!win) {
+        window.location.href = url;
+      }
+    }
+
+    // In-App PDF Reader (Supports both embedded PDF Links and underlined text URLs)
+    async function openPdfByIndex(idx, startPage = 1) {
       const book = books[idx];
       if (!book) return;
+      currentBookIndex = idx;
 
       const viewer = document.getElementById("pdf-viewer-modal");
       const titleEl = document.getElementById("pdf-viewer-title");
@@ -1067,7 +1079,7 @@
       try {
         const loadingTask = pdfjsLib.getDocument({ url: book.pdfUrl, withCredentials: false });
         currentPdf = await loadingTask.promise;
-        currentPageNum = 1;
+        currentPageNum = Math.min(Math.max(1, startPage), currentPdf.numPages);
         currentScale = 1.0;
         statusEl.style.display = "none";
         wrapper.style.display = "block";
@@ -1075,6 +1087,26 @@
       } catch (err) {
         statusEl.innerHTML = `⚠️ <b>PDF उघडता आली नाही!</b><br><br>कृपया मोबाईलचे इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.<br><br>तांत्रिक माहिती: ${err.message}`;
       }
+    }
+
+    function createHotspot(linkLayer, left, top, width, height, url, onClickFn) {
+      const el = document.createElement("a");
+      el.className = "pdf-link-hotspot";
+      el.href = url || "#";
+      el.style.left = `${left}px`;
+      el.style.top = `${top}px`;
+      el.style.width = `${Math.max(width, 16)}px`;
+      el.style.height = `${Math.max(height, 16)}px`;
+      el.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (onClickFn) {
+          onClickFn();
+        } else if (url) {
+          openExternalUrl(url);
+        }
+      };
+      linkLayer.appendChild(el);
     }
 
     async function renderPdfPage(num) {
@@ -1104,6 +1136,9 @@
       await page.render({ canvasContext: ctx, viewport: viewport }).promise;
 
       linkLayer.innerHTML = "";
+      const existingBoxes = [];
+
+      // 1. Embedded PDF Hyperlinks (Annotations)
       try {
         const annotations = await page.getAnnotations();
         annotations.forEach(ann => {
@@ -1115,31 +1150,12 @@
           const height = Math.abs(rect[3] - rect[1]);
           if (width < 2 || height < 2) return;
 
+          existingBoxes.push({ left, top, right: left + width, bottom: top + height });
+
           if (ann.url) {
-            const linkEl = document.createElement("a");
-            linkEl.className = "pdf-link-hotspot";
-            linkEl.href = ann.url;
-            linkEl.target = "_blank";
-            linkEl.rel = "noopener noreferrer";
-            linkEl.style.left = `${left}px`;
-            linkEl.style.top = `${top}px`;
-            linkEl.style.width = `${width}px`;
-            linkEl.style.height = `${height}px`;
-            linkEl.onclick = (e) => {
-              e.preventDefault();
-              window.open(ann.url, "_blank", "noopener,noreferrer");
-            };
-            linkLayer.appendChild(linkEl);
+            createHotspot(linkLayer, left, top, width, height, ann.url, null);
           } else if (ann.dest) {
-            const internalEl = document.createElement("a");
-            internalEl.className = "pdf-link-hotspot";
-            internalEl.href = "#";
-            internalEl.style.left = `${left}px`;
-            internalEl.style.top = `${top}px`;
-            internalEl.style.width = `${width}px`;
-            internalEl.style.height = `${height}px`;
-            internalEl.onclick = async (e) => {
-              e.preventDefault();
+            createHotspot(linkLayer, left, top, width, height, "#", async () => {
               try {
                 const destArray = typeof ann.dest === "string"
                   ? await currentPdf.getDestination(ann.dest)
@@ -1155,12 +1171,50 @@
               } catch (err) {
                 showToast("लिंक उघडता आली नाही.");
               }
-            };
-            linkLayer.appendChild(internalEl);
+            });
           }
         });
-      } catch (annErr) {
-        // Ignore annotation errors on pages without links
+      } catch (e) {
+        // Ignore annotation errors
+      }
+
+      // 2. Also detect plain/underlined text URLs (https://... or www...) in PDF text
+      try {
+        const textContent = await page.getTextContent();
+        const urlRegex = /(https?:\/\/[^\s<>"{}|\\^`\[\]]+|www\.[^\s<>"{}|\\^`\[\]]+)/gi;
+
+        textContent.items.forEach(item => {
+          if (!item.str) return;
+          let match;
+          urlRegex.lastIndex = 0;
+          while ((match = urlRegex.exec(item.str)) !== null) {
+            const matchedUrl = match[0].replace(/[.,;!?)]+$/, "");
+            const x = item.transform[4];
+            const y = item.transform[5];
+            const totalW = item.width || (item.str.length * 5);
+            const h = item.height || Math.hypot(item.transform[2], item.transform[3]) || 12;
+
+            const startRatio = match.index / item.str.length;
+            const endRatio = (match.index + matchedUrl.length) / item.str.length;
+            const subX = x + totalW * startRatio;
+            const subW = Math.max(totalW * (endRatio - startRatio), 16);
+
+            const rect = cssViewport.convertToViewportRectangle([subX, y - h * 0.25, subX + subW, y + h * 1.1]);
+            const left = Math.min(rect[0], rect[2]);
+            const top = Math.min(rect[1], rect[3]);
+            const width = Math.abs(rect[2] - rect[0]);
+            const height = Math.abs(rect[3] - rect[1]);
+
+            const overlaps = existingBoxes.some(b =>
+              left < b.right && (left + width) > b.left && top < b.bottom && (top + height) > b.top
+            );
+            if (!overlaps) {
+              createHotspot(linkLayer, left, top, width, height, matchedUrl, null);
+            }
+          }
+        });
+      } catch (e) {
+        // Ignore text extraction errors
       }
 
       document.getElementById("pdf-page-info").textContent = `पान ${num} / ${currentPdf.numPages}`;
@@ -1188,6 +1242,7 @@
       document.getElementById("pdf-viewer-modal").classList.remove("open");
       document.getElementById("pdf-link-layer").innerHTML = "";
       currentPdf = null;
+      currentBookIndex = -1;
     }
 
     // Cart Functions
